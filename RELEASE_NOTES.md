@@ -21,6 +21,7 @@ Here are the **DX-Compiler v2.5.1** Release Notes. This is a DX-COM hotfix relea
 ### 3. Added
 
 -   **`pre_optimize` Keyword Argument**: `dx_com.compile()` accepts [Pre-Optimize](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_09_Pre_Optimize_API/) passes through the new `pre_optimize` keyword argument, so a JSON `pre_optimize` block is no longer required. It takes a list of single-key `{pass_name: config}` dicts (the JSON block form) or a `{pass_name: config}` dict (the `dx_com.pre_optimize()` form). When both the argument and a JSON `pre_optimize` block are given, the argument is used. See [Execution of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_06_Execution_of_DX-COM/).
+-   **Third-Party Notices**: The `dx-com` wheel now contains a `THIRD_PARTY_NOTICES` file with the copyright notices and license texts of the open-source components in the package. It is installed under the `dx_com-2.5.1.dist-info` directory; `pip show -f dx-com` prints its location.
 
 ### Documentation
 
@@ -28,6 +29,12 @@ Here are the **DX-Compiler v2.5.1** Release Notes. This is a DX-COM hotfix relea
 
 -   **`ppu` and `pre_optimize` Combinations**: The *Pre-Optimize API* and *Common Use Cases* pages now state what DX-COM does for each combination of `ppu` and `pre_optimize`.
 -   **Advanced `compile()` Parameters**: *Execution of DX-COM* no longer refers to `help(dx_com.compile)`, which does not list parameters for the installed package. The advanced parameters are described under *Optional Parameters*.
+
+### Examples
+
+### 1. Changed
+
+-   **Sample Models and Calibration Images Replaced**: The example scripts now download YOLOX-s (`YOLOXS-1`, Apache-2.0) and Ultra-Light-Fast-Generic-Face-Detector RFB-320 (`ulfgfd-RFB-320-1`, MIT) instead of `YOLOV5S-1` and `YOLOV5S_Face-1`; `MobileNetV2-1` is unchanged. The calibration data set now holds 100 COCO 2017 validation images under CC BY 2.0, with a `CREDITS.csv` that credits the author of each image. [`example/SAMPLE_LICENSES.md`](./example/SAMPLE_LICENSES.md) lists the origin and license of each sample.
 
 ----------
 
