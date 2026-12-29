@@ -26,12 +26,11 @@ Before classifying or routing any task:
 
 1. Read `.github/copilot-instructions.md` for this level's global context (MANDATORY)
 2. Read `.deepx/memory/common_pitfalls.md` (always)
-3. Read the DX-COM user manual on https://developer.deepx.ai/tech-docs for API and feature
-   reference (MANDATORY):
-   - [JSON File Configuration](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_05_JSON_File_Configuration/) — config.json schema and all options
-   - [Common Use Cases](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_10_Common_Use_Cases/) — calibration patterns, DataLoader examples
-   - [Execution of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_06_Execution_of_DX-COM/) — dxcom CLI and Python API reference
-   - Other pages as needed for the specific task
+3. Read `source/docs/` SDK official guide documents for API and feature reference (MANDATORY):
+   - `02_05_JSON_File_Configuration.md` — config.json schema and all options
+   - `02_10_Common_Use_Cases.md` — calibration patterns, DataLoader examples
+   - `02_06_Execution_of_DX-COM.md` — dxcom CLI and Python API reference
+   - Other files as needed for the specific task
 4. Read `.deepx/toolsets/config-schema.md` (if writing config.json)
 5. Read `.deepx/toolsets/dxcom-cli.md` or `.deepx/toolsets/dxcom-api.md` (if running dxcom)
 
@@ -421,7 +420,7 @@ For full pipeline, route sequentially:
 
 | Component | Version | Purpose |
 |---|---|---|
-| DX-COM | v2.5.1 | ONNX → DXNN compiler |
+| DX-COM | v2.5.0 | ONNX → DXNN compiler |
 | Summary report (`--export_html`) | built into DX-COM | .dxnn visual inspection |
 | ONNX | opset 11-21 | Intermediate representation |
 | Python | 3.8-3.14 | Runtime environment |
@@ -672,7 +671,7 @@ use the `example/` scripts in order:
 ./example/3-compile_sample_models.sh
 ```
 
-**Available sample models**: YOLOXS-1, ulfgfd-RFB-320-1, MobileNetV2-1
+**Available sample models**: YOLOV5S-1, YOLOV5S_Face-1, MobileNetV2-1
 
 **Output paths**:
 - ONNX models: `dx_com/sample_models/onnx/{MODEL}.onnx`
@@ -682,7 +681,4 @@ use the `example/` scripts in order:
 
 The sample JSON configs are canonical references for config.json generation.
 When generating config.json for a new model, read a sample JSON of a similar
-model type (e.g., read `YOLOXS-1.json` when compiling a YOLOX model), but keep
-the preprocessing the model was trained with: YOLOXS-1 takes BGR 0-255 input with
-letterbox padding, while Ultralytics YOLO models (YOLOv5/v8/v11) need `convertColor`
-BGR2RGB and `div` 255.
+model type (e.g., read `YOLOV5S-1.json` when compiling a YOLO model).

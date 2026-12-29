@@ -1,8 +1,8 @@
 # JSON Config Schema Reference
 
-> Complete config.json schema for DX-COM v2.5.1 compilation.
+> Complete config.json schema for DX-COM v2.5.0 compilation.
 
-<!-- VERIFIED against source/docs/02_05_JSON_File_Configuration.md, 02_06_Execution_of_DX-COM.md and 02_09_Pre_Optimize_API.md (v2.5.0); the pre_optimize section was re-verified against the v2.5.1 wheel -->
+<!-- VERIFIED against source/docs/02_05_JSON_File_Configuration.md, 02_06_Execution_of_DX-COM.md and 02_09_Pre_Optimize_API.md (v2.5.0) -->
 
 ## Parameter Quick Reference
 
@@ -190,7 +190,7 @@ Array of preprocessing operations applied in order (one operation key per item):
 | Operation | Example | Notes |
 |---|---|---|
 | `convertColor` | `{"convertColor": {"form": "BGR2RGB"}}` | Case-sensitive; never fused onto the NPU; `*2GRAY` outputs `(H, W, 1)`. `form`: `RGB2BGR`, `BGR2RGB`, `RGB2GRAY`, `BGR2GRAY`, `RGB2YCrCb`, `BGR2YCrCb`, `RGB2YUV`, `BGR2YUV`, `RGB2HSV`, `BGR2HSV`, `RGB2LAB`, `BGR2LAB` |
-| `resize` | `{"resize": {"width": 640, "height": 640}}` | Optional `mode` + `interpolation`: `default` (OpenCV: `LINEAR`, `NEAREST`, `CUBIC`, `AREA`, `LANCZOS4`) or `torchvision` (PIL: `BILINEAR`, `NEAREST`, `BICUBIC`, `LANCZOS`) — uppercase names from the same `mode` only. `size` may replace `width`/`height`. `pad` (OpenCV names) letterboxes: keeps the aspect ratio and pads to the target size; `pad_location` `EDGE` (centered) or `BACK` (right/bottom), `pad_value` scalar or per channel (default `0`) — e.g. `{"resize": {"mode": "pad", "size": 640, "pad_location": "EDGE", "pad_value": [114, 114, 114]}}` |
+| `resize` | `{"resize": {"width": 640, "height": 640}}` | Optional `mode` + `interpolation`: `default` (OpenCV: `LINEAR`, `NEAREST`, `CUBIC`, `AREA`, `LANCZOS4`) or `torchvision` (PIL: `BILINEAR`, `NEAREST`, `BICUBIC`, `LANCZOS`) — uppercase names from the same `mode` only. `size` may replace `width`/`height` |
 | `centercrop` | `{"centercrop": {"width": 224, "height": 224}}` | Crop the central region |
 | `transpose` | `{"transpose": {"axis": [2, 0, 1]}}` | Rearrange tensor dimensions |
 | `expandDim` | `{"expandDim": {"axis": 0}}` | Add a dimension at `axis` |
@@ -199,7 +199,7 @@ Array of preprocessing operations applied in order (one operation key per item):
 
 Less common registry operations (`resize2`, `resize3`, `resize_tv`, `centercrop2`,
 `squeeze`, `slice`, `dtype`, `pil_2_cv`) are listed in
-[Execution of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_06_Execution_of_DX-COM/) (DataLoader mapping table).
+`source/docs/02_06_Execution_of_DX-COM.md` (DataLoader mapping table).
 
 `resize` width and height should match the spatial dimensions of `inputs` shape.
 
@@ -375,25 +375,7 @@ before compilation (`dx_com.compile()` runs the passes automatically). The Pytho
 equivalent `dx_com.pre_optimize()` takes a **dict** `{pass_name: config}` instead — see
 `dxcom-api.md`. It is the recommended replacement for the deprecated PPU type 2 and is
 **mutually exclusive with `ppu`**. The JSON block is documented from v2.5.0;
-`dx_com.pre_optimize()` exists since v2.4.0 (with the pre-v2.5.0 pass names). From v2.5.1
-the same list can be passed as `dx_com.compile(pre_optimize=...)` instead of the JSON
-block (the keyword wins if both are given) — see `dxcom-api.md`.
-
-<!-- VERIFIED against the dx_com 2.5.1 cp311 release wheel and the 2.5.0 cp312 wheel (live runs, YOLOv8n 160x160) -->
-
-What happens when `ppu` and `pre_optimize` are both supplied:
-
-| `pre_optimize` from | `ppu` from | v2.5.0 | v2.5.1 |
-|---|---|---|---|
-| JSON block | JSON block | Not rejected: compiles with `ppu` only, `pre_optimize` dropped (exit 0), or fails later with an unrelated error such as `SurgeonGraphVerificationError`. Console: `falling back to legacy: ValueError: config 'pre_optimize' and 'ppu' are mutually exclusive …` | Same as v2.5.0 |
-| JSON block | `ppu_config=` | Fails during compilation: `RuntimeError: Unknown error occurred during compilation` | `ConfigInputError: ppu_config and pre_optimize are mutually exclusive. Set only one.` before compilation |
-| `pre_optimize=` | JSON `ppu` or `ppu_config=` | `pre_optimize=` is ignored (no such argument) | `ConfigInputError` (same message) before compilation |
-
-**NEVER** rely on DX-COM to reject a config file that has both blocks: remove `ppu`
-before adding `pre_optimize`. `pre_optimize=None` / `pre_optimize=[]` apply no passes and do not conflict, but they still
-override the JSON `pre_optimize` block (silently, no passes run) — omit the argument to keep the JSON block.
-The `ConfigInputError` rows assume every other argument is valid: a malformed `pre_optimize` list or a
-non-bool `use_gpu` makes DX-COM fall back to the legacy path, which compiles with `ppu` only and no error.
+`dx_com.pre_optimize()` exists since v2.4.0 (with the pre-v2.5.0 pass names).
 
 | Pass | Target models | Tasks | Output |
 |---|---|---|---|
@@ -449,7 +431,7 @@ YOLO pass fields:
   --verify` (skill `/dx-agent-compiler-pre-optimize`). dx_com silently ignores misspelled
   keys, so only `--verify` catches a wrong block.
 - Full RTMDet example, seg/pose examples, and migration from PPU type 2:
-  [Pre-Optimize API](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_09_Pre_Optimize_API/).
+  `source/docs/02_09_Pre_Optimize_API.md`.
 
 ## Auto-Inference Rules for Agents
 

@@ -1,43 +1,5 @@
 # RELEASE_NOTES
 
-## DX-Compiler v2.5.1 / 2026-11-27
-
--   DX-COM: v2.5.1
-
-----------
-
-Here are the **DX-Compiler v2.5.1** Release Notes. This is a DX-COM hotfix release.
-
-### DX-COM (v2.5.1)
-
-### 1. Changed
-
--   **`ppu` and `pre_optimize` Conflict Rejected for Keyword Arguments**: Combining `pre_optimize` and `ppu` through a keyword argument now raises `ConfigInputError` before compilation starts. This covers the new `pre_optimize` argument with `ppu_config` or with a JSON `ppu` block, and `ppu_config` with a JSON `pre_optimize` block. Supply only one of the two. A config file that contains both a `ppu` block and a `pre_optimize` block is still not rejected: as in v2.5.0, DX-COM compiles with `ppu` and ignores `pre_optimize`, or fails later with an unrelated error. The `ConfigInputError` is raised only when every other argument is valid; if DX-COM falls back to its legacy compile path first, the compile runs with `ppu` only. See [Combining with `ppu`](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_09_Pre_Optimize_API/#combining-with-ppu) for every combination.
-
-### 2. Fixed
-
--   **CLIP-Family Model Accuracy**: Fixed a large accuracy drop after compilation in some CLIP-family models, where a few extremely large activations set the INT8 range of a whole tensor. DX-COM now restructures the affected parts of the graph automatically; no configuration change is needed, and the floating-point output of the model is unchanged. Affected models include the CLIP ResNet-50 text encoder (OpenAI) and CLIP ViT-B/16 (MetaCLIP). The same restructuring also applies to other ViT-based models, such as ViT-Tiny/16, ViT-Base/16, DEIMv2 DINOv3-S and Depth-Anything-V2. No accuracy gain was measured on those models, and their NPU latency can increase: about +0.8% per restructured MLP on ViT-B models, about +2.3% on ViT-L/14, and about +8.5% on Depth-Anything-V2 ViT-L.
-
-### 3. Added
-
--   **`pre_optimize` Keyword Argument**: `dx_com.compile()` accepts [Pre-Optimize](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_09_Pre_Optimize_API/) passes through the new `pre_optimize` keyword argument, so a JSON `pre_optimize` block is no longer required. It takes a list of single-key `{pass_name: config}` dicts (the JSON block form) or a `{pass_name: config}` dict (the `dx_com.pre_optimize()` form). When both the argument and a JSON `pre_optimize` block are given, the argument is used. See [Execution of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_06_Execution_of_DX-COM/).
--   **Third-Party Notices**: The `dx-com` wheel now contains a `THIRD_PARTY_NOTICES` file with the copyright notices and license texts of the open-source components in the package. It is installed under the `dx_com-2.5.1.dist-info` directory; `pip show -f dx-com` prints its location.
-
-### Documentation
-
-### 1. Changed
-
--   **`ppu` and `pre_optimize` Combinations**: The *Pre-Optimize API* and *Common Use Cases* pages now state what DX-COM does for each combination of `ppu` and `pre_optimize`.
--   **Advanced `compile()` Parameters**: *Execution of DX-COM* no longer refers to `help(dx_com.compile)`, which does not list parameters for the installed package. The advanced parameters are described under *Optional Parameters*.
-
-### Examples
-
-### 1. Changed
-
--   **Sample Models and Calibration Images Replaced**: The example scripts now download YOLOX-s (`YOLOXS-1`, Apache-2.0) and Ultra-Light-Fast-Generic-Face-Detector RFB-320 (`ulfgfd-RFB-320-1`, MIT) instead of `YOLOV5S-1` and `YOLOV5S_Face-1`; `MobileNetV2-1` is unchanged. The calibration data set now holds 100 COCO 2017 validation images under CC BY 2.0, with a `CREDITS.csv` that credits the author of each image. [`example/SAMPLE_LICENSES.md`](./example/SAMPLE_LICENSES.md) lists the origin and license of each sample.
-
-----------
-
 ## DX-Compiler v2.5.0 / 2026-10-23
 
 -   DX-COM: v2.5.0
@@ -55,8 +17,8 @@ Here are the **DX-Compiler v2.5.0** Release Notes.
 
 ### 1. Changed
 
--   **`.dxnn` File Format v9**: DX-COM v2.5.0 outputs `.dxnn` file format v9 only. Loading these models requires **DX-RT v3.5.0 or later**; DX-RT v3.4.2 and earlier cannot load them. See [System Requirements of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_01_System_Requirements_of_DX-COM/).
--   **Python Entry Point Signature**: `dx_com.compile()` now accepts keyword arguments (`**kwargs`). Invoke it with keyword arguments as documented in [Execution of DX-COM](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_06_Execution_of_DX-COM/).
+-   **`.dxnn` File Format v9**: DX-COM v2.5.0 outputs `.dxnn` file format v9 only. Loading these models requires **DX-RT v3.5.0 or later**; DX-RT v3.4.2 and earlier cannot load them. See [System Requirements of DX-COM](source/docs/02_01_System_Requirements_of_DX-COM.md).
+-   **Python Entry Point Signature**: `dx_com.compile()` now accepts keyword arguments (`**kwargs`). Invoke it with keyword arguments as documented in [Execution of DX-COM](source/docs/02_06_Execution_of_DX-COM.md).
 -   **`quantization_device` Deprecated**: The JSON `quantization_device` field and the Python `quantization_device` argument are deprecated and ignored — DX-COM prints a `UserWarning` and selects the quantization device with `--use_gpu` / `use_gpu` (default `True`) and the `CUDA_VISIBLE_DEVICES` environment variable. Remove the field from existing configs.
 -   **QAT Parameters Restructured**: The Python arguments `quantization_mode`, `qat_config`, `qat_skip_training`, and `qat_resume_from_checkpoint` are **replaced by a single `qmaster` argument** that takes a `QMasterConfig` object (import it from `dx_com`). The former `qat_*` arguments are no longer honored from Python code. Triggering QAT from a JSON `qmaster` block is unchanged — QAT is still auto-selected.
 -   **`pre_optimize` Pass Renaming (Breaking)**: `yolo_postprocess` → `yolo_dfl_postprocess` and `yolo26_postprocess` → `yolo_no_dfl_postprocess`. The previous pass names are no longer accepted and raise an error.
@@ -70,9 +32,9 @@ Here are the **DX-Compiler v2.5.0** Release Notes.
 -   **`QMasterConfig`**: Public QAT configuration object exported from the top-level `dx_com` package.
 -   **New `pre_optimize` Tasks**: The `task` key (`base` / `seg` / `pose`) adds pose (keypoint) and segmentation post-processing support.
 -   **`rtmdet_postprocess` Pass**: RTMDet detection post-processing.
--   **`Gather` 2-D Indices**: The `Gather` operator now supports a 2-D `indices` tensor (previously limited to 0-D/1-D). See [Supported ONNX Operators](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/Building_Models/).
--   **`Einsum` Operator**: Two-input `Einsum` equations that reduce to a (batched) matrix multiplication (e.g., `ij,jk->ik`, `bij,bjk->bik`) are now supported. See [Supported ONNX Operators](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/Building_Models/).
--   **3D Convolution Support**: `Conv` and `ConvTranspose` with a 5D input (3 spatial dimensions) are now supported on the NPU (previously CPU-only), subject to constraints such as `group=1`, no dilation, and a compile-time constant weight. See [Supported ONNX Operators](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/Building_Models/) for the full constraints.
+-   **`Gather` 2-D Indices**: The `Gather` operator now supports a 2-D `indices` tensor (previously limited to 0-D/1-D). See [Supported ONNX Operators](source/docs/03_Building_Models.md).
+-   **`Einsum` Operator**: Two-input `Einsum` equations that reduce to a (batched) matrix multiplication (e.g., `ij,jk->ik`, `bij,bjk->bik`) are now supported. See [Supported ONNX Operators](source/docs/03_Building_Models.md).
+-   **3D Convolution Support**: `Conv` and `ConvTranspose` with a 5D input (3 spatial dimensions) are now supported on the NPU (previously CPU-only), subject to constraints such as `group=1`, no dilation, and a compile-time constant weight. See [Supported ONNX Operators](source/docs/03_Building_Models.md) for the full constraints.
 
 ### Installer
 
@@ -175,7 +137,7 @@ Here are the **DX-Compiler v2.4.0** Release Notes.
 -   **QXNN Resume (Re-quantization without Recompile)**: Added a checkpoint-based **QXNN resume** flow available from both the `dxcom` CLI and the Python API. Once a model has been compiled, users can re-run quantization with different settings (e.g., a different calibration method) without repeating the earlier compile phases, dramatically shortening the iteration loop when tuning quantization quality.
 -   **Quantization Diagnosis Report (HTML)**: Added an HTML report that visualizes per-region quantization quality, flags high-severity regions, and includes ready-to-paste compile snippets to retry compilation with recommended settings. Enabled via the new `quant_diagnosis` option, available from both the `dxcom` CLI and `dx_com.compile()`.
 -   **Interactive HTML Graph Viewer (replaces DX-TRON)**: DX-COM now produces a standalone HTML viewer for inspecting compiled models, including parameter shapes, CPU/NPU partition reasons, and cross-subgraph connections. This replaces the DX-TRON workflow (see Deprecation Notice above).
--   **`dx_com.pre_optimize()` API**: Added a new top-level `dx_com.pre_optimize()` API for applying ONNX-level pre-processing transforms before compilation, with built-in support for **YOLO post-processing** integration (detection and segmentation modes). See the [Pre-Optimize API](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_09_Pre_Optimize_API/) chapter of the user manual.
+-   **`dx_com.pre_optimize()` API**: Added a new top-level `dx_com.pre_optimize()` API for applying ONNX-level pre-processing transforms before compilation, with built-in support for **YOLO post-processing** integration (detection and segmentation modes). See the [Pre-Optimize API](source/docs/02_09_Pre_Optimize_API.md) chapter of the user manual.
 -   **Ubuntu 26.04 Validation**: DX-COM is now validated on **Ubuntu 26.04**, in addition to the previously supported Linux distributions.
 -   **DEEPX Agent-Driven Development (`dx-agent-dev`) — Beta**: Compile models with a natural-language prompt. An AI coding agent drives DX-COM to turn ONNX/`.pt` (including Ultralytics `format=deepx`) into a deployable `.dxnn`, with ONNX-vs-DXNN numerical verification. (Beta — behavior may change.)
 

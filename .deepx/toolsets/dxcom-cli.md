@@ -1,8 +1,8 @@
 # DX-COM CLI Reference
 
-> Command-line reference for `dxcom` (DX-COM v2.5.1).
+> Command-line reference for `dxcom` (DX-COM v2.5.0).
 
-<!-- VERIFIED against source/docs/02_02_Installation_of_DX-COM.md, 02_06_Execution_of_DX-COM.md and 02_07_Quantization_Tuning_Workflow.md (v2.5.1) -->
+<!-- VERIFIED against source/docs/02_02_Installation_of_DX-COM.md, 02_06_Execution_of_DX-COM.md and 02_07_Quantization_Tuning_Workflow.md (v2.5.0) -->
 
 ## Installation
 
@@ -168,7 +168,7 @@ dxcom \
 ```
 
 Use `--use_q_pro` instead of `--recalibration_method` to run automatic Q-PRO on resume.
-Full diagnose → resume loop: [Quantization Tuning Workflow](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_07_Quantization_Tuning_Workflow/).
+Full diagnose → resume loop: `source/docs/02_07_Quantization_Tuning_Workflow.md`.
 
 ## Output
 

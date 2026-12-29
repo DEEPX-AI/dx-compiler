@@ -1,5 +1,5 @@
 ---
-description: 'Compiles ONNX models to .dxnn format using DEEPX DX-COM (v2.5.1). Handles config.json generation, calibration
+description: 'Compiles ONNX models to .dxnn format using DEEPX DX-COM (v2.5.0). Handles config.json generation, calibration
   data preparation, PPU configuration for YOLO models, and output validation via the HTML summary report.
 
   '
@@ -334,7 +334,7 @@ is ambiguous, prefer absolute paths (e.g., `os.path.abspath("...")`).
 
 When `default_loader` cannot express the input (multi-input models, non-image data, or
 custom preprocessing), provide a custom `torch.utils.data.DataLoader` instead.
-Follow the SDK pattern from [Common Use Cases](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-COM/02_10_Common_Use_Cases/):
+Follow the SDK pattern from `source/docs/02_10_Common_Use_Cases.md`:
 
 ```python
 # compile.py — custom DataLoader following SDK pattern
